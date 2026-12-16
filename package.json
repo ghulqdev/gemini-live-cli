@@ -1,0 +1,16 @@
+{
+  "name": "gemlive",
+  "version": "0.1.0",
+  "description": "Terminal agent for the Gemini Live API",
+  "type": "module",
+  "bin": {
+    "gemlive": "bin/gemlive.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node bin/gemlive.js",
+    "test": "node --test"
+  }
+}
