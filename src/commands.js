@@ -278,6 +278,7 @@ export const COMMANDS = {
       const task = parts.slice(1).join(' ').trim()
       if (isNaN(count) || count <= 0 || !task) throw new Error('Usage: /swarm <count> <task>')
       ui.notify(`Spawning ${count} agents for "${task}"...`)
+      saveSession(ui.agent.session)
       const binPath = process.argv[1] || path.resolve(process.cwd(), 'bin', 'gemlive.js')
       const env = { ...process.env, GEMINI_API_KEY: ui.agent.config.apiKey() }
       const results = await Promise.all(Array.from({ length: count }, (_, i) => new Promise((resolve) => {
