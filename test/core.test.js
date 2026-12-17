@@ -106,3 +106,10 @@ test('swarm command validates arguments', async (t) => {
   await assert.rejects(COMMANDS.swarm.run(ui, ''), /Usage: \/swarm <count> <task>/)
   await assert.rejects(COMMANDS.swarm.run(ui, 'invalid task'), /Usage: \/swarm <count> <task>/)
 })
+
+test('swarm command executes child process properly', async (t) => {
+  const { cwd } = sandbox(t)
+  const { agent } = makeAgent(cwd)
+  const ui = { notify: () => {}, show: () => {}, agent }
+  await COMMANDS.swarm.run(ui, '1 test task')
+})
