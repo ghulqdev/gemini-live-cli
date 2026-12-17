@@ -362,6 +362,30 @@ export const COMMANDS = {
     },
   },
   dirs: { description: 'List working directories', run: async (ui) => ui.show(code([ui.agent.cwd, ...ui.agent.dirs].join('\n'))) },
+  cd: {
+    description: 'Change current working directory',
+    run: async (ui, args) => {
+      if (args) {
+        try {
+          ui.agent.setCwd(args)
+          ui.refresh()
+          ui.notify(`Cwd: ${ui.agent.cwd}`)
+          return
+        } catch {}
+      }
+      let subdirs = []
+      try {
+        subdirs = fs.readdirSync(ui.agent.cwd, { withFileTypes: true })
+          .filter((dirent) => dirent.isDirectory())
+          .map((dirent) => ({ value: dirent.name, label: dirent.name }))
+      } catch {}
+      const picked = await ui.pick('Change Directory', subdirs)
+      if (!picked) return
+      ui.agent.setCwd(picked.value)
+      ui.refresh()
+      ui.notify(`Cwd: ${ui.agent.cwd}`)
+    },
+  },
   skills: {
     description: 'List and run skills',
     run: async (ui) => {

@@ -82,6 +82,16 @@ export class Agent extends EventEmitter {
     return absolute
   }
 
+  setCwd(dir) {
+    const absolute = path.resolve(this.cwd, dir)
+    if (!fs.statSync(absolute, { throwIfNoEntry: false })?.isDirectory()) throw new Error(`Not a directory: ${dir}`)
+    this.cwd = absolute
+    this.session.cwd = absolute
+    this.refreshSkills()
+    this.disconnect()
+    return absolute
+  }
+
   disconnect() {
     this.connection?.close()
     this.connection = null
