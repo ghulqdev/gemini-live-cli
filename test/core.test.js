@@ -4,7 +4,7 @@ import path from 'node:path'
 import { PassThrough } from 'node:stream'
 import test from 'node:test'
 import { makeAgent, sandbox } from './helpers.js'
-import { allCommands } from '../src/commands.js'
+import { COMMANDS, allCommands } from '../src/commands.js'
 import { readStdin } from '../src/cli.js'
 import { Config } from '../src/config.js'
 import { scrubSecrets } from '../src/live.js'
@@ -97,4 +97,12 @@ test('an open stdin pipe does not hang a prompt', async () => {
   const reading = readStdin(piped, 1000)
   piped.end('from a pipe\n')
   assert.equal(await reading, 'from a pipe')
+})
+
+test('swarm command validates arguments', async (t) => {
+  const { cwd } = sandbox(t)
+  const { agent } = makeAgent(cwd)
+  const ui = { notify: () => {}, show: () => {}, agent }
+  await assert.rejects(COMMANDS.swarm.run(ui, ''), /Usage: \/swarm <count> <task>/)
+  await assert.rejects(COMMANDS.swarm.run(ui, 'invalid task'), /Usage: \/swarm <count> <task>/)
 })

@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { spawn } from 'node:child_process'
 import { decodeAudioFile, listMicrophones } from './audio.js'
 import { PERMISSION_MODES, SETTINGS } from './config.js'
 import { MODELS, findModel, thinkingChoice } from './models.js'
@@ -267,6 +268,28 @@ export const COMMANDS = {
         ['System prompt', agent.config.get('systemPrompt') ? 'set' : 'none'],
         ['Auto compact', agent.config.get('autoCompact') ? 'on' : 'off'],
       ])))
+    },
+  },
+  swarm: {
+    description: 'Spawn agents to work on a task',
+    run: async (ui, args) => {
+      const parts = args.split(/\s+/)
+      const count = parseInt(parts[0], 10)
+      const task = parts.slice(1).join(' ').trim()
+      if (isNaN(count) || count <= 0 || !task) throw new Error('Usage: /swarm <count> <task>')
+      ui.notify(`Spawning ${count} agents for "${task}"...`)
+      const binPath = path.resolve(process.cwd(), 'bin', 'gemlive.js')
+      const env = { ...process.env, GEMINI_API_KEY: ui.agent.config.apiKey() }
+      const results = await Promise.all(Array.from({ length: count }, (_, i) => new Promise((resolve) => {
+        const proc = spawn(process.execPath, [binPath, '-p', task, '-r', ui.agent.session.id], { env })
+        let output = ''
+        proc.stdout.on('data', (d) => { output += d })
+        proc.stderr.on('data', (d) => { output += d })
+        proc.on('close', () => resolve(`Agent ${i + 1}: ${output.trim() || 'Done'}`))
+      })))
+      const updatedSession = findSession(ui.agent.session.id)
+      if (updatedSession) loadSession(ui, updatedSession)
+      ui.show(code(results.join('\n\n')))
     },
   },
   config: {

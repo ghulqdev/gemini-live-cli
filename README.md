@@ -36,7 +36,7 @@ gemlive models | sessions | config [key] [value]
 | --- | --- |
 | Models | `/model`, `/think`, `/thoughts`, `/voice`, `/target` |
 | Sessions | `/clear`, `/new`, `/resume`, `/sessions`, `/rename`, `/rewind`, `/compact`, `/system`, `/export`, `/copy` |
-| Numbers | `/stats`, `/cost`, `/context`, `/status`, `/doctor` |
+| Numbers | `/stats`, `/cost`, `/context`, `/status`, `/doctor`, `/swarm` |
 | Settings | `/config`, `/theme`, `/permissions`, `/plan`, `/mouse`, `/search`, `/tools`, `/login`, `/logout` |
 | Project | `/add-dir`, `/dirs`, `/init`, `/memory`, `/skills` |
 | Media | `/mic`, `/speak`, `/audio <file>`, `/image <file> <prompt>` |
